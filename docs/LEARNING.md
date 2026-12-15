@@ -4,7 +4,7 @@ The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches a
 
 | # | Phase | Checkpoint | Status |
 |---|---|---|---|
-| 0 | Setup | ADR-0002 "Hosting & database choice": drafted by Claude at your request; review it and answer the questions below | needs review |
+| 0 | Setup | ADR-0002 "Hosting & database choice" (drafted by Claude, reviewed by you) | done |
 | 1 | Scaffold | Multi-stage `Dockerfile` for the API (Lambda container image) | not started |
 | 2 | Database | Drizzle schema: `applications`, `application_events`, `meetings` | not started |
 | 3 | Auth | AES-256-GCM `encrypt` / `decrypt` helpers (Node `crypto`) | not started |
@@ -17,8 +17,18 @@ The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches a
 ## Notes
 <!-- After each checkpoint: what you built, what you learned, what you'd do differently. -->
 
+### Checkpoint 0: what I learned
+<!-- Draft from Claude; edit it into your own words. -->
+- Always-on resources (Fargate, RDS, ALB, NAT) bill every hour whether or not anyone uses the app. Pay-per-use services (Lambda, Neon) bill only when used, so for one user they cost about $0.
+- A Lambda function inside a VPC can reach RDS directly. The NAT gateway (~$32/mo) is what it needs to reach the *internet* (the Gmail and Claude APIs).
+- Every Lambda instance opens its own DB connection. A pooler stops those from exhausting Postgres's connection limit, and creating the client outside the handler reuses it across warm invocations.
+
 ### Checkpoint 0: explain-it-back questions
 1. Why does a single-user app make "cost when idle" the main factor in the hosting decision?
+    Because AWS resources remain running even when not in use, causing our free usage to be used even when the app is idle.
 2. Why does putting Lambda in a VPC with RDS force us to add a NAT gateway, and what would that cost?
+    For a lambda fucntion to hit the RDS traffic must come through a NAT gateway at 32 dollars a month.
 3. Why does Lambda need a *pooled* Postgres connection string, and why create the DB client outside the handler?
+    Lambda needs a pooled postgres connection string because it is not suited for long lived connections due to the nature of lambda usage.
 4. What would you have to change to move from Neon to RDS? From Lambda to Fargate?
+    Neon is real Postgres, so switching would come down to spinning up an RDS and pointing the Lambda function to it over an NAT gateway.

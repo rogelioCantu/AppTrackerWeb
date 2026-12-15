@@ -92,6 +92,16 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
 ## Consequences
 - **Expected cost is under $1/month:** ECR image storage (cents) plus Claude Haiku usage. A $5 AWS Budget alarm guards against surprises.
 - **No VPC is needed.** Lambda reaches Neon, Gmail, and the Claude API over the public internet with TLS, which keeps the Terraform small.
+- **The API is served through the same CloudFront distribution as the web app.** The Function URL is added as a second CloudFront origin for `/api/*`:
+  - **Why:** if the browser called the `*.lambda-url.aws` domain directly, the session cookie would be a third-party cookie, which Safari and other browsers increasingly block.
+  - **What this gives us:**
+    - The cookie can be first-party with `SameSite=Lax`.
+    - No CORS configuration is needed.
+    - CloudFront's protections (and optionally WAF) sit in front of the API.
+  - **Requirements:**
+    - Cache nothing on `/api/*`, and forward cookies, the query string, and the `Authorization` header.
+    - Lock down direct access to the Function URL with CloudFront Origin Access Control (`AWS_IAM` auth on the URL).
+    - If OAC turns out to be a problem, use a secret origin header checked by the API instead.
 - **Postgres access must be Lambda-friendly:**
   - Use Neon's **pooled** connection string.
   - Keep a small connection pool (max 1–2) per Lambda instance.
