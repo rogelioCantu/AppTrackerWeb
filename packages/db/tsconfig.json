@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src", "*.config.ts"],
+  // Checkpoint tests are expected to fail typechecking until the checkpoint is done.
+  "exclude": ["src/**/*.checkpoint.test.ts"]
+}

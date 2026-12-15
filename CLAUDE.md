@@ -20,7 +20,10 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 - `pnpm lint` / `pnpm typecheck` / `pnpm test`
 - `pnpm build`: web via Vite; API bundled to one file (`apps/api/dist/server.js`) via esbuild
 - `pnpm format`: Prettier
-- Later phases: `pnpm db:generate` / `db:migrate` / `db:seed`, `pnpm eval`
+- `pnpm db:generate`: create a SQL migration from schema changes in `packages/db/src/schema/` (commit it; never `drizzle-kit push` to a real DB)
+- `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:studio`: run against `DATABASE_URL` from `.env`
+- `pnpm --filter <pkg> test:checkpoint`: run the tests for an in-progress 🧑‍💻 checkpoint
+- Later phases: `pnpm eval`
 - Node is managed by fnm: `.nvmrc` pins 24. In a shell without fnm setup, run `eval "$(fnm env)" && fnm use` first.
 - TypeScript is pinned to 6.0.x because typescript-eslint does not support TypeScript 7 yet.
 - Workspace packages export their TypeScript source directly (no build step); tsx, Vite, Vitest and esbuild compile them.
@@ -45,7 +48,8 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 
 ## Testing
 
-- Write tests first for new behavior. Unit tests sit next to the code (`*.test.ts`); DB integration tests use Testcontainers.
+- Write tests first for new behavior. Unit tests sit next to the code (`*.test.ts`); DB integration tests use Testcontainers (Docker must be running) via `useTestDb()` in `packages/db/src/test/db.ts`. Each test creates its own user instead of truncating tables.
+- Tests for an open 🧑‍💻 checkpoint are named `*.checkpoint.test.ts`. They are excluded from `pnpm test`, `tsc` and CI until the checkpoint passes; then rename them to `*.test.ts`.
 - Parser changes (prompt, model, rules) require running `pnpm eval` and putting the accuracy in the PR description.
 
 ## Workflow
