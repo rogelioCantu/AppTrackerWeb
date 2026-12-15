@@ -4,6 +4,7 @@
 set -u
 file=$(jq -r '.tool_input.file_path // empty')
 [ -z "$file" ] && exit 0
+command -v pnpm >/dev/null || { command -v fnm >/dev/null && eval "$(fnm env)" && fnm use --silent-if-unchanged >/dev/null 2>&1; }
 [ -d node_modules ] && command -v pnpm >/dev/null || exit 0
 case "$file" in
   *.ts|*.tsx|*.js|*.mjs|*.json|*.css|*.md) ;;
