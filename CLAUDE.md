@@ -4,6 +4,7 @@ A web dashboard that connects to a user's Gmail, finds job-application emails, a
 It is a portfolio project: correctness, clarity, and a clean history matter more than speed.
 
 ## Stack
+
 - Monorepo: pnpm workspaces + Turborepo; TypeScript strict; Node 24 LTS
 - `apps/web`: React + Vite, TanStack Query, React Router, Tailwind + shadcn/ui, FullCalendar
 - `apps/api`: Fastify + Zod; runs locally as a server and on AWS Lambda via `@fastify/aws-lambda` (API handler + scheduled sync handler)
@@ -14,13 +15,18 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 - Tests: Vitest, React Testing Library, Testcontainers, Playwright
 
 ## Commands
-(These exist once Phase 1 is done.)
+
 - `pnpm dev`: run web and API locally (`docker compose up -d db` first)
 - `pnpm lint` / `pnpm typecheck` / `pnpm test`
-- `pnpm db:generate` / `pnpm db:migrate` / `pnpm db:seed`
-- `pnpm eval`: run the parser eval set (requires `ANTHROPIC_API_KEY`)
+- `pnpm build`: web via Vite; API bundled to one file (`apps/api/dist/server.js`) via esbuild
+- `pnpm format`: Prettier
+- Later phases: `pnpm db:generate` / `db:migrate` / `db:seed`, `pnpm eval`
+- Node is managed by fnm: `.nvmrc` pins 24. In a shell without fnm setup, run `eval "$(fnm env)" && fnm use` first.
+- TypeScript is pinned to 6.0.x because typescript-eslint does not support TypeScript 7 yet.
+- Workspace packages export their TypeScript source directly (no build step); tsx, Vite, Vitest and esbuild compile them.
 
 ## Architecture rules
+
 - `apps/web` never talks to the database or to Gmail directly; it only calls the API.
 - Validate every external input with Zod: HTTP bodies and params, Gmail payloads, and LLM output.
 - No `any` and no non-null `!` without a comment explaining why it's safe.
@@ -30,6 +36,7 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 - Keep it simple: no new dependency or abstraction without a reason stated in the PR (or an ADR if it's architectural).
 
 ## Security rules
+
 - Never log OAuth tokens, email bodies, or API keys. Log Gmail message IDs only.
 - Store only extracted fields, never full email bodies.
 - Refresh tokens are encrypted at rest (AES-256-GCM); the key comes from env/SSM.
@@ -37,10 +44,12 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 - Run `/security-review` on any change touching auth, tokens, sessions, or email handling.
 
 ## Testing
+
 - Write tests first for new behavior. Unit tests sit next to the code (`*.test.ts`); DB integration tests use Testcontainers.
 - Parser changes (prompt, model, rules) require running `pnpm eval` and putting the accuracy in the PR description.
 
 ## Workflow
+
 1. Plan mode for every feature, then stress-test the plan with the `grilling` skill.
 2. Record architectural decisions as ADRs in `docs/adr/` (`domain-modeling` skill); keep `docs/GLOSSARY.md` current.
 3. Work on a branch: `feat/…`, `fix/…`, `chore/…`. Use Conventional Commits.
@@ -49,9 +58,12 @@ It is a portfolio project: correctness, clarity, and a clean history matter more
 6. The user merges PRs. Claude never merges and never pushes to `main`.
 
 ## Learning rule (important)
+
 The user is learning while building. Code marked `// 🧑‍💻 USER-OWNED` (or files listed as checkpoints in `docs/LEARNING.md`) **must not be implemented by Claude**.
 For those, Claude:
+
 - writes the stub/signature and failing tests,
 - explains the concepts and gives hints, but not the solution,
 - reviews the user's code when asked, pointing out issues and asking questions rather than rewriting it.
+
 Use the `/checkpoint` command to start one.

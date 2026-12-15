@@ -4,7 +4,9 @@
 - Date: 2026-12-15
 
 ## Context
+
 AppTracker has a single user (me) and very low traffic: a few dashboard visits a day, plus a Gmail sync every 30 minutes. It is a portfolio project, so:
+
 - **Cost:** it should run at about $0/month for as long as it stays deployed, not just during a trial period.
 - **Resume value:** it should use AWS, Docker, and PostgreSQL in a real deployment.
 - **Portability:** it should be easy to move to more "standard" infrastructure later if traffic or requirements grow.
@@ -12,6 +14,7 @@ AppTracker has a single user (me) and very low traffic: a few dashboard visits a
 The two choices that drive cost are where the API runs and where Postgres runs. Most AWS services cost money whenever they're running, even with no traffic. A single-user app is idle more than 99% of the time, so that idle cost dominates the bill.
 
 ## Decision
+
 - **Compute:** run the API and the sync job on **AWS Lambda**, packaged as a **Docker container image** in ECR. The API is exposed through a **Lambda Function URL**; **EventBridge Scheduler** triggers the sync job.
 - **Database:** use **Neon's free tier** (serverless Postgres), hosted in the same AWS region as the Lambdas (`us-east-1`), connected through Neon's pooled endpoint over TLS.
 
@@ -20,6 +23,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
 ### Compute
 
 **Lambda (container image) + Function URL: chosen**
+
 - Pros:
   - **$0 when idle.** The always-free tier (1M requests and 400K GB-seconds a month) is far more than this app will use.
   - **Function URLs are free**, which removes API Gateway's cost.
@@ -32,6 +36,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
   - **Function URLs have fewer built-in controls** (no usage plans or WAF unless CloudFront sits in front). Auth is handled in the app via session cookies.
 
 **ECS Fargate + Application Load Balancer**
+
 - Pros:
   - **The "classic" container setup** recruiters recognize.
   - **No cold starts and no time limit.**
@@ -39,16 +44,17 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
 - Cons:
   - **Always billed, even with no traffic:**
 
-    | Item | Approx. cost/month |
-    |---|---|
-    | Smallest task (0.25 vCPU / 0.5 GB) | ~$9 |
-    | ALB | ~$16+ |
-    | Public IPv4 address | ~$3.60 |
-    | **Total** | **~$25–30** |
+    | Item                               | Approx. cost/month |
+    | ---------------------------------- | ------------------ |
+    | Smallest task (0.25 vCPU / 0.5 GB) | ~$9                |
+    | ALB                                | ~$16+              |
+    | Public IPv4 address                | ~$3.60             |
+    | **Total**                          | **~$25–30**        |
 
   - **More infrastructure to manage:** VPC, subnets, security groups, the ALB.
 
 **EC2 t-series instance**
+
 - Pros: cheap, with full control.
 - Cons:
   - Not free after the new-account credits run out.
@@ -58,6 +64,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
 ### Database
 
 **Neon free tier: chosen**
+
 - Pros:
   - **$0 with no expiry.**
   - **Real PostgreSQL**, so Drizzle, migrations, and SQL work unchanged.
@@ -71,6 +78,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
   - **Free-tier backups and point-in-time restore are limited.**
 
 **Amazon RDS for PostgreSQL**
+
 - Pros:
   - **Stays inside AWS:** IAM, VPC security groups, CloudWatch.
   - **Automated backups.**
@@ -81,6 +89,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
   - **Needs RDS Proxy for Lambda connection pooling,** which adds more cost.
 
 **Aurora Serverless v2**
+
 - Pros:
   - **Can scale to 0 ACUs** (Aurora's unit of compute capacity) when idle.
   - **AWS-native.**
@@ -90,6 +99,7 @@ The two choices that drive cost are where the API runs and where Postgres runs. 
   - **More complex than this project needs.**
 
 ## Consequences
+
 - **Expected cost is under $1/month:** ECR image storage (cents) plus Claude Haiku usage. A $5 AWS Budget alarm guards against surprises.
 - **No VPC is needed.** Lambda reaches Neon, Gmail, and the Claude API over the public internet with TLS, which keeps the Terraform small.
 - **The API is served through the same CloudFront distribution as the web app.** The Function URL is added as a second CloudFront origin for `/api/*`:
