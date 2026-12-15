@@ -1,0 +1,16 @@
+# Keep the build context small and secret-free: Docker sends everything not listed here.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+.git
+.github
+.husky
+.claude
+infra
+docs
+**/.env
+**/.env.*
+!.env.example
+**/*.log
+.DS_Store

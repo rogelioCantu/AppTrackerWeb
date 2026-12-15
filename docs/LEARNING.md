@@ -2,17 +2,17 @@
 
 The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches and reviews. Start one with `/checkpoint <id>`, finish with `/checkpoint <id> review`.
 
-| #   | Phase    | Checkpoint                                                                                   | Status      |
-| --- | -------- | -------------------------------------------------------------------------------------------- | ----------- |
-| 0   | Setup    | ADR-0002 "Hosting & database choice" (drafted by Claude, reviewed by you)                    | done        |
-| 1   | Scaffold | Multi-stage API `Dockerfile` (`apps/api/Dockerfile`); check: `./scripts/check-dockerfile.sh` | in progress |
-| 2   | Database | Drizzle schema: `applications`, `application_events`, `meetings`                             | not started |
-| 3   | Auth     | AES-256-GCM `encrypt` / `decrypt` helpers (Node `crypto`)                                    | not started |
-| 4a  | Parsing  | Keyword rules classifier + unit tests                                                        | not started |
-| 4b  | Parsing  | Company/role matching (normalization + fuzzy match)                                          | not started |
-| 5   | API      | `GET /calendar` route handler + SQL query                                                    | not started |
-| 6   | Frontend | `StatusBadge` + `ApplicationsTable` components + tests                                       | not started |
-| 7   | Infra    | Terraform: EventBridge Scheduler + sync Lambda                                               | not started |
+| #   | Phase    | Checkpoint                                                                                                         | Status       |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 0   | Setup    | ADR-0002 "Hosting & database choice" (drafted by Claude, reviewed by you)                                          | done         |
+| 1   | Scaffold | Multi-stage API `Dockerfile` (written by Claude at your request; read the comments and answer the questions below) | needs review |
+| 2   | Database | Drizzle schema: `applications`, `application_events`, `meetings`                                                   | not started  |
+| 3   | Auth     | AES-256-GCM `encrypt` / `decrypt` helpers (Node `crypto`)                                                          | not started  |
+| 4a  | Parsing  | Keyword rules classifier + unit tests                                                                              | not started  |
+| 4b  | Parsing  | Company/role matching (normalization + fuzzy match)                                                                | not started  |
+| 5   | API      | `GET /calendar` route handler + SQL query                                                                          | not started  |
+| 6   | Frontend | `StatusBadge` + `ApplicationsTable` components + tests                                                             | not started  |
+| 7   | Infra    | Terraform: EventBridge Scheduler + sync Lambda                                                                     | not started  |
 
 ## Notes
 
@@ -36,3 +36,10 @@ The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches a
    Lambda needs a pooled postgres connection string because it is not suited for long lived connections due to the nature of lambda usage.
 4. What would you have to change to move from Neon to RDS? From Lambda to Fargate?
    Neon is real Postgres, so switching would come down to spinning up an RDS and pointing the Lambda function to it over an NAT gateway.
+
+### Checkpoint 1: explain-it-back questions
+
+1. Why copy the `package.json` files and the lockfile before the source code? What happens to build time if you change that order?
+2. The runtime image has no `node_modules`. Why does the API still run?
+3. What does `--filter @apptracker/api...` install, and what does it skip?
+4. Why `CMD ["node", "server.js"]` instead of `CMD pnpm start`? What would `docker stop` do differently?
