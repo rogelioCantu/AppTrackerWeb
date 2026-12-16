@@ -1,6 +1,4 @@
-// Contract for 🧑‍💻 Checkpoint 2 (src/schema/tracking.ts). Do not edit to make it pass. 🙂
-// Run: pnpm --filter @apptracker/db test:checkpoint
-// When everything passes, Claude renames this file to tracking.test.ts.
+// Contract for Checkpoint 2 (src/schema/tracking.ts), written by Claude; the schema was written by the user.
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { applicationEvents, applications, meetings, users } from './schema/index.ts';

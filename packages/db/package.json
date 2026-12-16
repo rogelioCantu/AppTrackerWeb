@@ -8,7 +8,6 @@
   "scripts": {
     "typecheck": "tsc -p .",
     "test": "vitest run",
-    "test:checkpoint": "vitest run --config vitest.checkpoint.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=../../.env src/seed.ts",

@@ -1,5 +1,5 @@
 import { afterAll, inject } from 'vitest';
-import { createDb } from '../client.ts';
+import { createDb, type Db } from '../client.ts';
 import { users } from '../schema/index.ts';
 
 /** A Drizzle client for the test container, closed after the file's tests. */
@@ -10,7 +10,7 @@ export function useTestDb() {
 }
 
 /** Each test creates its own user, so tests never see each other's rows. */
-export async function createUser(db: ReturnType<typeof useTestDb>) {
+export async function createUser(db: Db) {
   const id = crypto.randomUUID();
   const [user] = await db
     .insert(users)

@@ -2,7 +2,7 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { fileURLToPath } from 'node:url';
 import { createDb } from './client.ts';
 
-export const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
+const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
 
 export async function runMigrations(url: string) {
   const { db, close } = createDb(url, { max: 1 });
@@ -14,7 +14,7 @@ export async function runMigrations(url: string) {
 }
 
 // CLI: pnpm db:migrate
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set (copy .env.example to .env)');
   await runMigrations(url);
