@@ -2,17 +2,17 @@
 
 The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches and reviews. Start one with `/checkpoint <id>`, finish with `/checkpoint <id> review`.
 
-| #   | Phase    | Checkpoint                                                                | Status      |
-| --- | -------- | ------------------------------------------------------------------------- | ----------- |
-| 0   | Setup    | ADR-0002 "Hosting & database choice" (drafted by Claude, reviewed by you) | done        |
-| 1   | Scaffold | Multi-stage API `Dockerfile` (written by Claude, reviewed by you)         | done        |
-| 2   | Database | Drizzle schema: `applications`, `application_events`, `meetings`          | not started |
-| 3   | Auth     | AES-256-GCM `encrypt` / `decrypt` helpers (Node `crypto`)                 | not started |
-| 4a  | Parsing  | Keyword rules classifier + unit tests                                     | not started |
-| 4b  | Parsing  | Company/role matching (normalization + fuzzy match)                       | not started |
-| 5   | API      | `GET /calendar` route handler + SQL query                                 | not started |
-| 6   | Frontend | `StatusBadge` + `ApplicationsTable` components + tests                    | not started |
-| 7   | Infra    | Terraform: EventBridge Scheduler + sync Lambda                            | not started |
+| #   | Phase    | Checkpoint                                                                                                                                    | Status      |
+| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0   | Setup    | ADR-0002 "Hosting & database choice" (drafted by Claude, reviewed by you)                                                                     | done        |
+| 1   | Scaffold | Multi-stage API `Dockerfile` (written by Claude, reviewed by you)                                                                             | done        |
+| 2   | Database | Drizzle schema: `applications`, `application_events`, `meetings` (written by you; Claude fixed imports, `unique()`, and `eventId` on request) | done        |
+| 3   | Auth     | AES-256-GCM `encrypt` / `decrypt` helpers (Node `crypto`)                                                                                     | not started |
+| 4a  | Parsing  | Keyword rules classifier + unit tests                                                                                                         | not started |
+| 4b  | Parsing  | Company/role matching (normalization + fuzzy match)                                                                                           | not started |
+| 5   | API      | `GET /calendar` route handler + SQL query                                                                                                     | not started |
+| 6   | Frontend | `StatusBadge` + `ApplicationsTable` components + tests                                                                                        | not started |
+| 7   | Infra    | Terraform: EventBridge Scheduler + sync Lambda                                                                                                | not started |
 
 ## Notes
 
@@ -51,3 +51,11 @@ The 🧑‍💻 checkpoints are pieces the user writes by hand; Claude coaches a
 2. The runtime image has no `node_modules`. Why does the API still run? Because we do multi stage building, we have already installed this in the build phase, so itis not needed in the runtime steps.
 3. What does `--filter @apptracker/api...` install, and what does it skip? It installs the imports the api uses, and skips everything else.
 4. Why `CMD ["node", "server.js"]` instead of `CMD pnpm start`? What would `docker stop` do differently? Docker stop does not support stop in sigterm.
+
+### Checkpoint 2: what I learned
+
+<!-- Draft from Claude; edit it into your own words. -->
+
+- Constraints that span columns (composite unique, index, check) go in `pgTable`'s third argument, which returns an array. A table has exactly one primary key, and its columns can never be NULL.
+- NULL is never equal to anything, so a unique constraint lets many rows have NULL in that column, and a `CHECK (ends_at >= starts_at)` passes when `ends_at` is NULL.
+- `onDelete: 'cascade'` deletes the child rows; `'set null'` keeps them and clears the link. `$onUpdate` belongs only on `updatedAt`, never on a fact like `appliedAt`.

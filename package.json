@@ -14,7 +14,11 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:generate": "pnpm --filter @apptracker/db db:generate",
+    "db:migrate": "pnpm --filter @apptracker/db db:migrate",
+    "db:seed": "pnpm --filter @apptracker/db db:seed",
+    "db:studio": "pnpm --filter @apptracker/db db:studio"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [
